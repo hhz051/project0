@@ -1,9 +1,9 @@
 import java.util.Scanner;
 public class SeatApp {
-    private static void showseat(boolean[] booked){
+    private static void showseat(Seat[] seats){
         System.out.println("自习室座位：");
-        for(int i=0;i<booked.length;i++){
-            if(booked[i]){
+        for(int i=0;i<seats.length;i++){
+            if(seats[i].isBooked()){
                 System.out.println((i+1)+"号：已预约");
             }
             else{
@@ -11,44 +11,46 @@ public class SeatApp {
             }
         }
     }
-    private static int availableseat(boolean[] booked){
+    private static int availableseat(Seat[] seats){
         int res=0;
-        for(int i=0;i<booked.length;i++){
-            if(!booked[i]){
+        for(int i=0;i<seats.length;i++){
+            if(!seats[i].isBooked()){
                 res++;
             }
         }
         return res;
     }
-    private static void reserveseat(boolean[] booked,int number){
+    private static void reserveSeat(Seat[] seats,int number){
         int i=number-1;
-        if(booked[i]){
+        if(!seats[i].reserve()){
             System.out.println("这个座位已被预约，请换一个。");
         }
         else{
-            booked[i]=true;
             System.out.println("预约成功！你的座位是 " + number + " 号。");
         }
     }
-    private static void cancleseat(boolean[] booked,int number){
+    private static void cancelSeat(Seat[] seats,int number){
         int i=Math.abs(number)-1;
-        if(booked[i]){
-            System.out.println("取消成功。");
-            booked[i]=false;
-        }
-        else{
+        if(!seats[i].cancel()){
             System.out.println("座位未被预约。");
         }
+        else{
+            System.out.println("取消成功。");
+        }
+
     }
     public static void main(String[] args) {
         Scanner input = new Scanner(System.in);
 
         // 1. 每个座位只记两种状态。false 表示空闲，true 表示已预约。
         // 新建的 boolean 数组里，每个元素默认都是 false。
-        boolean[] booked = new boolean[8];
+        Seat[] seats=new Seat[8];
+        for(int i=0;i<seats.length;i++){
+            seats[i]= new Seat(i+1);
+        }
         while(true){
-            showseat(booked);
-            System.out.println("剩余座位数为：" + availableseat(booked));
+            showseat(seats);
+            System.out.println("剩余座位数为：" + availableseat(seats));
             System.out.println("输入座位号预约，输入对应负数取消预约。输入 0 退出：");
         if (!input.hasNext()) {
                 break;
@@ -59,18 +61,18 @@ public class SeatApp {
                 continue;
             }
             int number = input.nextInt();
-            if (Math.abs(number) > booked.length||number==Integer.MIN_VALUE) {
-                System.out.println("请选择 1 到 " + booked.length + " 号座位。");
+            if (Math.abs(number) > seats.length||number==Integer.MIN_VALUE) {
+                System.out.println("请选择 1 到 " + seats.length + " 号座位。");
                 continue;
             }
             else if (number == 0) {
                 break;
             }
             else if(number<0){
-                cancleseat(booked,number);
+                cancelSeat(seats,number);
             }
             else {
-                reserveseat(booked,number);
+                reserveSeat(seats,number);
             }
         }
         input.close();
