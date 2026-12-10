@@ -1,6 +1,6 @@
 public class Seat {
      private final int id;
-     private boolean booked=false;
+     private String owner;
      public Seat(int id){
          this.id=id;
      }
@@ -8,23 +8,35 @@ public class Seat {
          return this.id;
      }
      public boolean isBooked(){
-         return this.booked;
+         if(this.owner!=null){
+             return true;
+         }
+         else {
+             return false;
+         }
      }
-     public boolean reserve(){
-         if(this.booked){
+     public boolean reserve(String owner){
+         if(this.isBooked()){
              return false;
          }
          else{
-             this.booked=true;
+             this.owner=owner;
              return true;
          }
      }
-     public boolean cancel(){
-         if(this.booked){
-             this.booked=false;
-             return true;
+     public boolean cancel(String owner){
+         if(this.isBooked()){
+             if(this.owner.equals(owner)){
+                 this.owner=null;
+                 return true;
+             }
+             else{
+                 System.out.println("取消失败，该座位由其他用户预约。");
+                 return false;
+             }
          }
          else{
+             System.out.println("座位未被预约。");
              return false;
          }
      }

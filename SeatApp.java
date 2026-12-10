@@ -20,21 +20,18 @@ public class SeatApp {
         }
         return res;
     }
-    private static void reserveSeat(Seat[] seats,int number){
+    private static void reserveSeat(Seat[] seats,int number,String username){
         int i=number-1;
-        if(!seats[i].reserve()){
+        if(!seats[i].reserve(username)){
             System.out.println("这个座位已被预约，请换一个。");
         }
         else{
             System.out.println("预约成功！你的座位是 " + number + " 号。");
         }
     }
-    private static void cancelSeat(Seat[] seats,int number){
+    private static void cancelSeat(Seat[] seats,int number,String username){
         int i=Math.abs(number)-1;
-        if(!seats[i].cancel()){
-            System.out.println("座位未被预约。");
-        }
-        else{
+        if(seats[i].cancel(username)){
             System.out.println("取消成功。");
         }
 
@@ -51,10 +48,12 @@ public class SeatApp {
         while(true){
             showseat(seats);
             System.out.println("剩余座位数为：" + availableseat(seats));
-            System.out.println("输入座位号预约，输入对应负数取消预约。输入 0 退出：");
+            System.out.println("请输入用户名：");
         if (!input.hasNext()) {
                 break;
             }
+            String username=input.next();
+            System.out.println("输入座位号预约，输入对应负数取消预约。输入 0 退出：");
             if (!input.hasNextInt()) {
                 input.next();  // 跳过刚才输错的内容
                 System.out.println("请输入整数。");
@@ -69,10 +68,10 @@ public class SeatApp {
                 break;
             }
             else if(number<0){
-                cancelSeat(seats,number);
+                cancelSeat(seats,number,username);
             }
             else {
-                reserveSeat(seats,number);
+                reserveSeat(seats,number,username);
             }
         }
         input.close();
