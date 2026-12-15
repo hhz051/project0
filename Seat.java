@@ -1,45 +1,39 @@
+import java.util.List;
+
 public class Seat {
      private final int id;
-     private String owner;
-     public Seat(int id){
+     private final boolean isnearwindow;
+     private final boolean ishassocket;
+     public Seat(int id,boolean isnearwindow,boolean ishassocket){
          this.id=id;
+         this.isnearwindow=isnearwindow;
+         this.ishassocket=ishassocket;
      }
-     public int getId(){
-         return this.id;
-     }
-     public boolean isBooked(){
-         if(this.owner!=null){
-             return true;
-         }
-         else {
-             return false;
-         }
-     }
-     public boolean reserve(String owner){
-         if(this.isBooked()){
-             return false;
-         }
-         else{
-             this.owner=owner;
-             return true;
-         }
-     }
-     public boolean cancel(String owner){
-         if(this.isBooked()){
-             if(this.owner.equals(owner)){
-                 this.owner=null;
-                 return true;
+     public boolean Isnearwindow(){
+         return this.isnearwindow;
+    }
+    public boolean Ishassocket(){
+         return this.ishassocket;
+    }
+    public int getId(){
+        return this.id;
+    }
+    public boolean matches(boolean needWindow, boolean needSocket){
+         if(needWindow){
+             if(needSocket){
+                 return this.isnearwindow&&this.ishassocket;
              }
              else{
-                 System.out.println("取消失败，该座位由其他用户预约。");
-                 return false;
+                 return this.isnearwindow;
              }
          }
          else{
-             System.out.println("座位未被预约。");
-             return false;
+             if(needSocket){
+                 return this.ishassocket;
+             }
+             else{
+                 return true;
+             }
          }
-     }
-
-
+    }
 }
