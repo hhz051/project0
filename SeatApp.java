@@ -5,6 +5,15 @@ import java.util.ArrayList;
 import java.util.List;
 import java.time.LocalDate;
 public class SeatApp {
+    private static void showMyReservations(List<Reservation> reservations, String username){
+        System.out.println(username+"的预约历史");
+        System.out.println("预约编号 座位号 日期 时段 状态");
+        for(Reservation p:reservations){
+            if(p.getUsername().equals(username)){
+                System.out.println(p.getReserveId()+" "+p.getSeatId()+" "+p.getDate()+" "+p.getTimeSlot()+" "+p.getNowstatus());
+            }
+        }
+    }
     private static boolean readInt(Scanner input ){
         if (!input.hasNext()) {
             return false;
@@ -18,7 +27,15 @@ public class SeatApp {
     }
     private static Reservation findReservation(List<Reservation> reservations,int number,LocalDate date,TimeSlot timeSlot){
         for(Reservation p:reservations){
-            if(p.getSeatId()==number&&p.getTimeSlot()==timeSlot&&p.getDate().equals(date)){
+            if(p.getSeatId()==number&&p.getTimeSlot()==timeSlot&&p.getDate().equals(date)&&p.getNowstatus()==status.ACTIVE){
+                return p;
+            }
+        }
+        return null;
+    }
+    private static Reservation findReservationByid(List<Reservation> reservations,int number){
+        for(Reservation p:reservations){
+            if(p.getReserveId()==number){
                 return p;
             }
         }
@@ -74,20 +91,17 @@ public class SeatApp {
             System.out.println("预约成功！你的座位是 " + number + " 号。");
         }
     }
-    private static void cancelSeat(Map<Integer,Seat> seats,List<Reservation> reservations,int number,TimeSlot timeSlot,LocalDate date,String username){
-        int i=Math.abs(number);
-        Reservation r=findReservation(reservations,i,date,timeSlot);
-        if(r!=null&&r.getUsername().equals(username)){
-            reservations.remove(r);
+    private static void cancelSeat(Map<Integer,Seat> seats,List<Reservation> reservations,int number,String username){
+        Reservation r=findReservationByid(reservations,number);
+        if (r == null) {
+            System.out.println("没有该条预约记录");
+        } else if (!r.getUsername().equals(username)) {
+            System.out.println("只能取消自己的预约");
+        } else if (r.getNowstatus() == status.CANCELLED) {
+            System.out.println("该预约已取消，无法重复取消");
+        } else {
+            r.changeStatus();
             System.out.println("取消成功。");
-        }
-        else{
-            if(r==null){
-                System.out.println("该位置未被预约");
-            }
-            else if(!r.getUsername().equals(username)){
-                System.out.println("该位置非你的预约，无法取消");
-            }
         }
 
     }
@@ -104,97 +118,117 @@ public class SeatApp {
         seats.put(7, new Seat(7, true, true));
         seats.put(8, new Seat(8, false, false));
         seats.putIfAbsent(12, new Seat(12, true, true));
+        System.out.println("请输入用户名：");
+        String username=input.next();
+        TimeSlot timeSlot;
         while(true){
-            System.out.println("请输入用户名：");
-            if (!input.hasNext()) {
-                break;
-            }
-            String username=input.next();
-            System.out.println("请输入预约时间YYYY--MM--DD");
-            if (!input.hasNext()) {
-                break;
-            }
-            LocalDate date=LocalDate.parse(input.next());
-            System.out.println("请输入预约时段");
-            System.out.println("1代表上午");
-            System.out.println("2代表下午");
-            System.out.println("3代表晚上");
-            if (!input.hasNext()) {
-                break;
-            }
+            System.out.println("1. 预约座位");
+            System.out.println("2.输入预约编号取消预约");
+            System.out.println("3. 查询个人预约历史");
+            System.out.println("0. 退出系统");
             if (!readInt(input)) {
                 continue;
             }
-
-            int ans = input.nextInt();
-            if(ans<=0||ans>3){
-                System.out.println("请输入1到3之间的数字");
-                continue;
-            }
-            TimeSlot timeSlot;
-            if(ans==1){
-                timeSlot=TimeSlot.MORNING;
-            }
-            else if(ans==2){
-                timeSlot=TimeSlot.AFTERNOON;
-            }
-            else{
-                timeSlot=TimeSlot.EVENING;
-            }
-            showseat(seats,reservations,date,timeSlot);
-            System.out.println("剩余座位数为：" + availableseat(seats,reservations,date,timeSlot));
-        System.out.println("请输入需求,1代表靠窗，2代表有插座，3代表靠窗又有插座，4代表无需求");
-        if(!input.hasNext()){
-            break;
-        }
-            if (!readInt(input)) {
-                continue;
-            }
-
-            int need= input.nextInt();
-        boolean nearwindow=false;
-        boolean hassocket=false;
-        if (need < 1 || need > 4) {
-            System.out.println("请输入1到4之间的数字");
-            continue;
-        }
-        if(need==1){
-            nearwindow=true;
-            hassocket=false;
-        }
-        else if(need==2){
-            nearwindow=false;
-            hassocket=true;
-        }
-        else if(need==3) {
-            nearwindow = true;
-            hassocket = true;
-        }
-        findSeats(seats,reservations,date,timeSlot,nearwindow,hassocket);
-        System.out.println("输入座位号预约，输入对应负数取消预约。输入 0 退出：");
-
-        if (!input.hasNext()) {
-            break;
-        }
-            if (!readInt(input)) {
-                continue;
-            }
-
-            int number = input.nextInt();
-            if(number==0){
+            int selection=input.nextInt();
+            if(selection==0){
                 break;
             }
-            if(!seats.containsKey(Math.abs(number))){
-                System.out.println("当前座位号不存在，请输入正确的座位号");
-                continue;
+            else if(selection==1){
+                System.out.println("请输入预约时间YYYY-MM-DD");
+                if (!input.hasNext()) {
+                    break;
+                }
+                LocalDate date=LocalDate.parse(input.next());
+                System.out.println("请输入预约时段");
+                System.out.println("1代表上午");
+                System.out.println("2代表下午");
+                System.out.println("3代表晚上");
+                if (!input.hasNext()) {
+                    break;
+                }
+                if (!readInt(input)) {
+                    continue;
+                }
+
+                int ans = input.nextInt();
+                if(ans<=0||ans>3){
+                    System.out.println("请输入1到3之间的数字");
+                    continue;
+                }
+                if(ans==1){
+                    timeSlot=TimeSlot.MORNING;
+                }
+                else if(ans==2){
+                    timeSlot=TimeSlot.AFTERNOON;
+                }
+                else{
+                    timeSlot=TimeSlot.EVENING;
+                }
+                showseat(seats,reservations,date,timeSlot);
+                System.out.println("剩余座位数为：" + availableseat(seats,reservations,date,timeSlot));
+                System.out.println("请输入需求,1代表靠窗，2代表有插座，3代表靠窗又有插座，4代表无需求");
+                boolean nearwindow=false;
+                boolean hassocket=false;
+                if(!input.hasNext()){
+                    break;
+                }
+                if (!readInt(input)) {
+                    continue;
+                }
+                int need= input.nextInt();
+                if(need < 1 || need > 4) {
+                    System.out.println("请输入1到4之间的数字");
+
+                }
+                if(need==1){
+                    nearwindow=true;
+                    hassocket=false;
+                }
+                else if(need==2){
+                    nearwindow=false;
+                    hassocket=true;
+                }
+                else if(need==3) {
+                    nearwindow = true;
+                    hassocket = true;
+                }
+                findSeats(seats,reservations,date,timeSlot,nearwindow,hassocket);
+                System.out.println("输入座位号预约,输入 0 退出：");
+
+                if (!input.hasNext()) {
+                    break;
+                }
+                if (!readInt(input)) {
+                    continue;
+                }
+
+                int number = input.nextInt();
+                if(number==0){
+                    break;
+                }
+                if(!seats.containsKey(Math.abs(number))){
+                    System.out.println("当前座位号不存在，请输入正确的座位号");
+                    continue;
+                }
+                if(number<0){
+                    System.out.println("请输入正数");
+                }
+                if(number>0){
+                    reserveSeat(seats,reservations,number,timeSlot,date,username);
+                }
+            }
+            else if(selection==2){
+                System.out.println("请输入预约编号");
+                if(!readInt(input)){
+                    continue;
+                }
+                int renumber=input.nextInt();
+                cancelSeat(seats,reservations,renumber,username);
+            }
+            else if(selection==3){
+                showMyReservations(reservations,username);
             }
 
-            if(number>0){
-                reserveSeat(seats,reservations,number,timeSlot,date,username);
-            }
-            else if(number<0){
-                cancelSeat(seats,reservations,number,timeSlot,date,username);
-            }
         }
         input.close();
     }
