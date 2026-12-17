@@ -1,3 +1,6 @@
+package org.example.studyroom;
+import org.example.studyroom.enums.*;
+import org.example.studyroom.model.*;
 import java.util.Scanner;
 import java.util.HashMap;
 import java.util.Map;
@@ -27,7 +30,7 @@ public class SeatApp {
     }
     private static Reservation findReservation(List<Reservation> reservations,int number,LocalDate date,TimeSlot timeSlot){
         for(Reservation p:reservations){
-            if(p.getSeatId()==number&&p.getTimeSlot()==timeSlot&&p.getDate().equals(date)&&p.getNowstatus()==status.ACTIVE){
+            if(p.getSeatId()==number&&p.getTimeSlot()==timeSlot&&p.getDate().equals(date)&&p.getNowstatus()==ReservationStatus.ACTIVE){
                 return p;
             }
         }
@@ -97,7 +100,7 @@ public class SeatApp {
             System.out.println("没有该条预约记录");
         } else if (!r.getUsername().equals(username)) {
             System.out.println("只能取消自己的预约");
-        } else if (r.getNowstatus() == status.CANCELLED) {
+        } else if (r.getNowstatus() == ReservationStatus.CANCELLED) {
             System.out.println("该预约已取消，无法重复取消");
         } else {
             r.changeStatus();
